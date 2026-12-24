@@ -1,13 +1,13 @@
 // Shop copy. Prices, options, stock and photos come from amerproducts.com (npm run sync).
 // `made` is filled only where the ingredients were read from the pack label or the live product page.
 export const CATS = [
-  { id: 'spreads', ar: 'دهنات ومعاجين', en: 'Spreads', photo: '1446-1' },
-  { id: 'molasses', ar: 'دبس وخل', en: 'Molasses and vinegar', photo: '1135-2' },
-  { id: 'pantry', ar: 'بهارات ومونة', en: 'Spices and pantry', photo: '1119-1' },
-  { id: 'grains', ar: 'طحين وحبوب ووجبات', en: 'Flour, grains and meals', photo: '1130-1' },
+  { id: 'spreads', ar: 'دهنات', en: 'Spreads', photo: '1446-1' },
+  { id: 'molasses', ar: 'دبس وخل', en: 'Molasses', photo: '1135-2' },
+  { id: 'pantry', ar: 'بهارات', en: 'Spices', photo: '1119-1' },
+  { id: 'grains', ar: 'حبوب ووجبات', en: 'Grains', photo: '1130-1' },
   { id: 'oils', ar: 'زيوت', en: 'Oils', photo: '1138-1' },
-  { id: 'waters', ar: 'ماء الورد والزهر', en: 'Rose and blossom water', photo: '1142-1' },
-  { id: 'honey', ar: 'عسل وبروبوليس', en: 'Honey and propolis', photo: '1572-3' },
+  { id: 'waters', ar: 'ماء الورد', en: 'Rose water', photo: '1142-1' },
+  { id: 'honey', ar: 'عسل', en: 'Honey', photo: '1572-3' },
 ];
 
 const oil = (id, slug, ar, en, size, usear, useen) => ({
@@ -53,7 +53,7 @@ export const PRODUCTS = [
   { id: 1133, slug: 'naturavege', cat: 'pantry', ar: 'ناترافيج', en: 'Naturavege', size: ['200 غ', '200 g'],
     line: ['بديل مكعبات الدجاج، من خضار مجففة وتوابل.', 'A chicken stock alternative made from dried vegetables and spices.'], made: ['خضار مجففة وتوابل. بدون MSG.', 'Dried vegetables and spices. No MSG.'],
     use: ['للشوربة والرز والصلصات، بدل المكعب.', 'In soups, rice and sauces, wherever you would use a cube.'] },
-  { id: 1134, slug: 'naturavege-saver', cat: 'pantry', ar: 'ناترافيج، العبوة التوفيرية', en: 'Naturavege Saver Pack', size: null,
+  { id: 1134, slug: 'naturavege-saver', cat: 'pantry', ar: 'ناترافيج توفيري', en: 'Naturavege Saver Pack', size: null,
     line: ['نفس ناترافيج بكيس أكبر.', 'The same Naturavege in a bigger bag.'], made: ['خضار مجففة وتوابل. بدون MSG.', 'Dried vegetables and spices. No MSG.'],
     use: ['للشوربة والرز والصلصات، بدل المكعب.', 'In soups, rice and sauces, wherever you would use a cube.'] },
   { id: 1103, slug: 'zaatar', cat: 'pantry', ar: 'زعتر بلدي', en: 'Baladi Zaatar', size: ['250 غ', '250 g'], line: ['خلطة زعتر أردنية.', 'A Jordanian zaatar blend.'], use: ['مع زيت الزيتون، أو على المناقيش.', 'With olive oil, or on manakish.'] },

@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
 import Card from '../../../components/Card.astro';
 import { cats, href, langs, money, optionLabel, photo, pick, products, tr } from '../../../lib/shop';
 export const getStaticPaths = () => langs().flatMap((l) => products.map((p) => ({ params: { ...l.params, slug: p.slug }, props: { ...l.props, p } })));
@@ -10,11 +11,11 @@ const same = products.filter((x) => x.cat === p.cat && x.id !== p.id);
 const start = products.filter((x) => x.cat === p.cat).findIndex((x) => x.id === p.id);
 const more = [...same.slice(start), ...same.slice(0, start)].slice(0, 4);
 const info = [
-  [t('الحجم', 'Size'), pick(p.size, lang)], [t('المكوّنات', 'Ingredients'), pick(p.made, lang)], [t('الحساسية', 'Allergens'), pick(p.allergy, lang)],
-  [t('الاستخدام', 'How to use'), pick(p.use, lang)], [t('الحفظ', 'Good to know'), pick(p.keep, lang)],
-  [t('التوصيل', 'Delivery'), t('لكل الأردن. الدفع عند الاستلام أو CliQ.', 'Across Jordan. Pay on delivery or by CliQ.')],
-].filter(([, v]) => v);
-if (lang === 'ar') { const k = info.find(([a]) => a === 'الحفظ'); if (k && ['honey'].includes(p.cat)) k[0] = 'انتبه'; }
+  [p.allergy ? t('المكوّنات والحساسية', 'Ingredients and allergens') : t('المكوّنات', 'Ingredients'), [pick(p.made, lang), pick(p.allergy, lang)]],
+  [t('الاستخدام', 'How to use'), [pick(p.use, lang)]],
+  [p.cat === 'honey' ? t('انتبه', 'Good to know') : t('الحفظ', 'Good to know'), [pick(p.keep, lang)]],
+  [t('التوصيل والدفع', 'Delivery and payment'), [t('لكل الأردن. عند الاستلام أو CliQ.', 'Across Jordan. Cash on delivery or CliQ.')]],
+].map(([k, v]) => [k, (v as string[]).filter(Boolean)] as [string, string[]]).filter(([, v]) => v.length);
 ---
 <Base lang={lang} title={p[lang]} description={pick(p.line, lang)} path={`product/${p.slug}/`}>
   <div class="wrap">
@@ -25,6 +26,7 @@ if (lang === 'ar') { const k = info.find(([a]) => a === 'الحفظ'); if (k && 
       <div class="buy">
         <h1>{p[lang]}</h1>
         <p class="buy__line">{pick(p.line, lang)}</p>
+        {p.size && !p.options.length && <p class="muted">{pick(p.size, lang)}</p>}
         <p class="price"><span data-price>{money(p.price, lang)}</span>{!p.options.length && p.was > p.price && <s>{money(p.was, lang)}</s>}</p>
         <form data-buy={p.slug}>
           {p.options.length > 0 && (
@@ -35,14 +37,14 @@ if (lang === 'ar') { const k = info.find(([a]) => a === 'الحفظ'); if (k && 
           <div class="buy__go">
             <div class="qty" role="group" aria-label={t('الكمية', 'Quantity')}><button type="button" data-q="-1" aria-label={t('أقل', 'Less')}>−</button><span data-qty aria-live="polite">1</span><button type="button" data-q="1" aria-label={t('أكثر', 'More')}>+</button></div>
             <button class="btn" type="submit" disabled={!p.stock}>{p.stock ? t('أضف للسلة', 'Add to cart') : t('خلصت الكمية', 'Sold out')}</button>
+            <button class="heart" type="button" data-heart={p.slug} aria-pressed="false" aria-label={`${t('احفظ', 'Save')} ${p[lang]}`}><Icon name="heart" /></button>
           </div>
         </form>
-        <button class="save link" type="button" data-save={p.slug}>{t('احفظه بالمفضلة', 'Save for later')}</button>
-        <dl class="info">{info.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <div class="info">{info.map(([k, v]) => <details><summary>{k}</summary>{v.map((x) => <p>{x}</p>)}</details>)}</div>
       </div>
     </div>
     <section class="block" aria-labelledby="h-more">
-      <div class="block__head"><h2 id="h-more">{t('من نفس القسم', 'From the same shelf')}</h2><a class="link" href={href(lang, `shop/${c.id}/`)}>{c[lang]}</a></div>
+      <div class="block__head"><h2 id="h-more">{t('كمان', 'More')}</h2><a class="link" href={href(lang, `shop/${c.id}/`)}>{t('الكل', 'See all')}</a></div>
       <ul class="grid">{more.map((x) => <Card p={x} lang={lang} />)}</ul>
     </section>
   </div>

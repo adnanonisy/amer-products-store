@@ -17,11 +17,11 @@ const title = c ? c[lang] : t('كل المنتجات', 'All products');
         <li><a href={href(lang, 'shop/')} aria-current={cat ? undefined : 'page'}>{t('الكل', 'All')}</a></li>
         {cats.map((x) => <li><a href={href(lang, `shop/${x.id}/`)} aria-current={x.id === cat ? 'page' : undefined}>{x[lang]}</a></li>)}
       </ul>
-      <label>{t('رتّب حسب', 'Sort by')}{' '}
+      <label><span class="sr">{t('رتّب حسب', 'Sort by')}</span>
         <select data-sort>
-          <option value="">{t('ترتيبنا', 'Our order')}</option>
-          <option value="low">{t('السعر: الأقل أول', 'Price: low to high')}</option>
-          <option value="high">{t('السعر: الأعلى أول', 'Price: high to low')}</option>
+          <option value="">{t('الترتيب', 'Sort')}</option>
+          <option value="low">{t('الأقل سعراً', 'Lowest price')}</option>
+          <option value="high">{t('الأعلى سعراً', 'Highest price')}</option>
           <option value="name">{t('الاسم', 'Name')}</option>
         </select>
       </label>

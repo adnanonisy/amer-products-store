@@ -5,15 +5,14 @@ import { best, cats, href, langs, photo, products, tr } from '../../lib/shop';
 export const getStaticPaths = () => langs();
 const { lang } = Astro.props;
 const t = tr(lang);
-const made = ['amer-chocolate', 'pomegranate-molasses', 'black-seed-paste', 'tahini', 'peanut-butter'].map((s) => products.find((p) => p.slug === s)!);
 ---
 <Base lang={lang}>
   <section class="hero wrap">
     <div>
       <h1>{t('أكل بتعرف شو فيه', 'Food you can read')}</h1>
-      <p>{t(`${products.length} منتج من المهندس عامر: دهنات، دبس، زيوت، طحين وبهارات. المكوّنات على الملصق، وبالعربي الواضح.`, `${products.length} products from Eng. Amer: spreads, molasses, oils, flour and spices, with the ingredients on the label in plain words.`)}</p>
+      <p>{t(`${products.length} منتج من عمّان لبيتك.`, `${products.length} products, from Amman to your kitchen.`)}</p>
       <div class="hero__go">
-        <a class="btn" href={href(lang, 'shop/')}>{t('تسوّق المنتجات', 'Shop all products')}<svg class="icon go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg></a>
+        <a class="btn" href={href(lang, 'shop/')}>{t('تسوّق', 'Shop now')}<svg class="icon go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg></a>
         <a class="btn plain" href="#best">{t('الأكثر طلباً', 'Best sellers')}</a>
       </div>
     </div>
@@ -24,31 +23,33 @@ const made = ['amer-chocolate', 'pomegranate-molasses', 'black-seed-paste', 'tah
     </div>
   </section>
 
-  <section class="block wrap" aria-labelledby="h-cats" style="padding-top:clamp(20px,3vw,40px)">
-    <div class="block__head"><h2 id="h-cats">{t('الأقسام', 'Categories')}</h2><a class="link" href={href(lang, 'shop/')}>{t('كل المنتجات', 'All products')}</a></div>
+  <section class="block wrap" aria-labelledby="h-cats">
+    <div class="block__head"><h2 id="h-cats">{t('الأقسام', 'Categories')}</h2></div>
     <ul class="cats">
-      {cats.map((c) => <li><a href={href(lang, `shop/${c.id}/`)}><figure><img src={photo(c.photo, 1200)} alt="" loading="lazy" width="900" height="1100" /></figure><h3>{c[lang]}</h3></a></li>)}
+      {cats.map((c) => <li><a href={href(lang, `shop/${c.id}/`)}><img src={photo(c.photo, 1200)} alt="" loading="lazy" width="900" height="1125" /><h3>{c[lang]}</h3></a></li>)}
+      <li><a href={href(lang, 'shop/')}><img src={photo('1310-1', 1200)} alt="" loading="lazy" width="900" height="1125" /><h3>{t('كل المنتجات', 'All products')}</h3></a></li>
     </ul>
   </section>
 
   <section class="label" aria-labelledby="h-label">
-    <div class="label__in">
-      <div class="label__text">
+    <div class="label__in wrap">
+      <div>
         <h2 id="h-label">{t('اقلب العبوة واقرأ', 'Turn the jar around')}</h2>
-        <dl>{made.map((p) => <div><dt><a href={href(lang, `product/${p.slug}/`)}>{p[lang]}</a></dt><dd>{p.made[lang === 'en' ? 1 : 0]}</dd></div>)}</dl>
+        <p>{t('المكوّنات مكتوبة على ظهرها.', 'The ingredients are on the back.')}</p>
+        <a class="btn" href={href(lang, 'product/amer-chocolate/')}>{t('عامر شوكليت', 'Amer Chocolate')}</a>
       </div>
-      <figure><img src={photo('1108-2', 1200)} alt={t('ظهر علبة عامر شوكليت وعليه المكوّنات والقيم الغذائية', 'Back of the Amer Chocolate jar showing ingredients and nutrition facts')} loading="lazy" width="1200" height="1800" /></figure>
+      <img src={photo('1108-2', 1200)} alt={t('ظهر علبة عامر شوكليت وعليه المكوّنات والقيم الغذائية', 'Back of the Amer Chocolate jar showing ingredients and nutrition facts')} loading="lazy" width="1200" height="1800" />
     </div>
   </section>
 
   <section class="block wrap" id="best" aria-labelledby="h-best">
-    <div class="block__head"><h2 id="h-best">{t('الأكثر طلباً', 'Best sellers')}</h2><a class="link" href={href(lang, 'shop/')}>{t('كل المنتجات', 'All products')}</a></div>
+    <div class="block__head"><h2 id="h-best">{t('الأكثر طلباً', 'Best sellers')}</h2><a class="link" href={href(lang, 'shop/')}>{t('الكل', 'See all')}</a></div>
     <ul class="grid">{best.map((p) => <Card p={p} lang={lang} />)}</ul>
   </section>
 
-  <section class="wrap" style="padding-bottom:clamp(44px,6vw,84px)">
+  <section class="block wrap" style="padding-top:0">
     <form class="join" data-join>
-      <div><h2 class="h2">{t('انضم لعيلة المهندس عامر', 'Join the Eng. Amer family')}</h2><p>{t('المنتجات الجديدة والعروض بتوصلك أول واحد على واتساب.', 'New products and offers, sent to you first on WhatsApp.')}</p></div>
+      <div><h2 class="h2">{t('خليك أول من يعرف', 'Be the first to know')}</h2><p>{t('الجديد والعروض على واتساب.', 'New products and offers on WhatsApp.')}</p></div>
       <div class="join__go">
         <input name="who" autocomplete="name" placeholder={t('اسمك', 'Your name')} aria-label={t('اسمك', 'Your name')} required />
         <button class="btn" type="submit">{t('سجّلني', 'Sign me up')}</button>

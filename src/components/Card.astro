@@ -1,5 +1,5 @@
 ---
-import { href, photo, pick, range, money, tr, type Lang, type Product } from '../lib/shop';
+import { href, photo, range, money, tr, type Lang, type Product } from '../lib/shop';
 interface Props { p: Product; lang: Lang }
 const { p, lang } = Astro.props;
 const t = tr(lang);
@@ -15,11 +15,10 @@ const alt = p.photos[1];
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" /></svg>
   </button>
   <h3><a href={url}>{p[lang]}</a></h3>
-  {p.size && <p class="card__size">{pick(p.size, lang)}</p>}
   <div class="card__end">
     <p class="price">{range(p, lang)}{!p.options.length && p.was > p.price && <s>{money(p.was, lang)}</s>}</p>
     {!p.stock ? <button class="btn full" disabled>{t('خلصت الكمية', 'Sold out')}</button>
-      : p.options.length ? <a class="btn full" href={url}>{p.slug === 'amer-chocolate' ? t('اختر الحجم', 'Choose a size') : t('اختر النوع', 'Choose an option')}</a>
+      : p.options.length ? <a class="btn full" href={url}>{t('اختر', 'Choose')}</a>
       : <button class="btn full" type="button" data-add={p.slug}>{t('أضف للسلة', 'Add to cart')}</button>}
   </div>
 </li>

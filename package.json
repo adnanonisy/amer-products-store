@@ -10,7 +10,7 @@
     "sync": "node scripts/sync.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/alexandria": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "astro": "^7.3.8",
     "sharp": "^0.35.6"
   }

@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import { href, langs, tr } from '../../lib/shop';
+export const getStaticPaths = () => langs();
+const { lang } = Astro.props;
+const t = tr(lang);
+---
+<Base lang={lang} title={t('طلباتي', 'My orders')} path="orders/">
+  <div class="wrap" style="padding-bottom:clamp(50px,7vw,90px)">
+    <header class="top" style="padding-bottom:26px"><h1>{t('طلباتي', 'My orders')}</h1><p class="muted" style="margin-top:8px">{t('الطلبات اللي جهّزتها من هالجهاز. لمتابعة طلب، راسلنا على واتساب.', 'Orders you prepared on this device. To follow one up, message us on WhatsApp.')}</p></header>
+    <div data-none><p>{t('ما في طلبات لسا.', 'No orders yet.')}</p><p style="margin-top:18px"><a class="btn" href={href(lang, 'shop/')}>{t('شوف المنتجات', 'See the products')}</a></p></div>
+    <ul class="orders" data-orders></ul>
+  </div>
+</Base>

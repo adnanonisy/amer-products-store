@@ -22,7 +22,8 @@ cart = cart.filter((i) => i?.qty > 0 && detail(i));
 const total = () => cart.reduce((n, i) => n + detail(i)!.price * i.qty, 0);
 
 function drawCart() {
-  $$('[data-count]').forEach((e) => (e.textContent = String(cart.reduce((n, i) => n + i.qty, 0))));
+  const count = cart.reduce((n, i) => n + i.qty, 0);
+  $$('[data-count]').forEach((e) => { e.textContent = String(count); e.hidden = !count; });
   $$('[data-total]').forEach((e) => (e.textContent = money(total(), lang)));
   $$('[data-full]').forEach((e) => (e.hidden = !cart.length));
   const html = cart.length ? cart.map((i, n) => {
@@ -72,7 +73,7 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   const d = b.dataset;
   if (d.open) open(d.open);
-  else if ('close' in d) b.closest('dialog')!.close();
+  else if ('close' in d) b.closest('dialog')?.close();
   else if (d.add) add(d.add);
   else if (d.step) { const i = cart[+d.n!]; i.qty = Math.min(99, i.qty + +d.step); if (i.qty < 1) cart.splice(+d.n!, 1); commit(); }
   else if (d.drop) { cart.splice(+d.drop, 1); commit(); }
@@ -101,6 +102,8 @@ $<HTMLSelectElement>('[data-sort]')?.addEventListener('change', (e) => {
   list.append(...items);
 });
 
+const whatsapp = (text: string) => window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+
 // Checkout: the order goes out as a WhatsApp message the customer sends.
 const form = $<HTMLFormElement>('[data-checkout]');
 form?.addEventListener('submit', (e) => {
@@ -119,7 +122,46 @@ form?.addEventListener('submit', (e) => {
   const lines = cart.map((i) => { const { p, option, price } = detail(i)!; return `${i.qty} × ${p[lang]}${option ? ` (${option})` : ''}: ${money(price * i.qty, lang)}`; });
   const msg = [t('مرحبا، بدي أطلب:', 'Hello, I would like to order:'), ...lines, `${t('المجموع', 'Subtotal')}: ${money(total(), lang)}`, '',
     `${t('الاسم', 'Name')}: ${v('name')}`, `${t('الموبايل', 'Mobile')}: ${v('phone')}`, `${t('العنوان', 'Address')}: ${v('city')}، ${v('address')}`, `${t('الدفع', 'Payment')}: ${v('pay')}`, v('notes') && `${t('ملاحظات', 'Notes')}: ${v('notes')}`].filter((x) => x !== false).join('\n').trim();
-  window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  write('amer-orders', [{ at: Date.now(), items: cart.map((i) => ({ ...i })) }, ...read('amer-orders')].slice(0, 20));
+  whatsapp(msg);
 });
+$<HTMLFormElement>('[data-join]')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const who = String(new FormData(e.target as HTMLFormElement).get('who')).trim();
+  whatsapp(t(`مرحبا، أنا ${who}. بدي توصلني المنتجات الجديدة والعروض.`, `Hello, I am ${who}. Please send me new products and offers.`));
+});
+
+// Account: delivery details kept in this browser and filled in at checkout.
+const me = read('amer-me')[0] as Record<string, string> | undefined;
+const account = $<HTMLFormElement>('[data-account]');
+for (const f of [account, form]) if (f && me) for (const k of ['name', 'phone', 'city', 'address']) {
+  const el = f.elements.namedItem(k) as HTMLInputElement | null;
+  // The city is stored by its position so it carries over between languages.
+  if (el instanceof HTMLSelectElement) el.selectedIndex = +me[k] || 0; else if (el) el.value = me[k] ?? '';
+}
+account?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(account);
+  write('amer-me', [{ name: f.get('name'), phone: f.get('phone'), address: f.get('address'), city: String((account.elements.namedItem('city') as HTMLSelectElement).selectedIndex) }]);
+  $('[data-kept]')!.textContent = t('انحفظت. بتلاقيها معبّاية لما تطلب.', 'Saved. They will be filled in when you order.');
+});
+$('[data-forget]')?.addEventListener('click', () => {
+  ['amer-me', 'amer-orders'].forEach((k) => { try { localStorage.removeItem(k); } catch { /* nothing stored */ } });
+  account!.reset(); $('[data-kept]')!.textContent = t('انمسحت من هالجهاز.', 'Removed from this device.');
+});
+
+// Orders prepared on this device
+const past = $('[data-orders]');
+if (past) {
+  const orders = (read('amer-orders') as { at: number; items: Item[] }[]).map((o) => ({ at: o.at, items: o.items.filter(detail) })).filter((o) => o.items.length);
+  $('[data-none]')!.hidden = orders.length > 0;
+  past.innerHTML = orders.map((o, n) => `<li><h2>${new Date(o.at).toLocaleDateString(lang === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}</h2>
+    <ul>${o.items.map((i) => { const d = detail(i)!; return `<li>${i.qty} × ${d.p[lang]}${d.option ? ` (${d.option})` : ''}</li>`; }).join('')}</ul>
+    <button class="btn plain" type="button" data-again="${n}">${t('اطلبه مرة ثانية', 'Order again')}</button></li>`).join('');
+  past.addEventListener('click', (e) => {
+    const n = (e.target as HTMLElement).closest<HTMLElement>('[data-again]')?.dataset.again;
+    if (n) { orders[+n].items.forEach((i) => add(i.slug, i.opt, i.qty)); }
+  });
+}
 
 drawCart(); drawSaved();

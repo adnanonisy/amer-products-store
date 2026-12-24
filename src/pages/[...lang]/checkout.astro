@@ -1,10 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { langs, tr } from '../../lib/shop';
+import { cities, langs, tr } from '../../lib/shop';
 export const getStaticPaths = () => langs();
 const { lang } = Astro.props;
 const t = tr(lang);
-const cities = [['عمّان', 'Amman'], ['الزرقاء', 'Zarqa'], ['إربد', 'Irbid'], ['البلقاء', 'Balqa'], ['مادبا', 'Madaba'], ['المفرق', 'Mafraq'], ['جرش', 'Jerash'], ['عجلون', 'Ajloun'], ['الكرك', 'Karak'], ['الطفيلة', 'Tafilah'], ['معان', "Ma'an"], ['العقبة', 'Aqaba']];
 ---
 <Base lang={lang} title={t('إتمام الطلب', 'Checkout')} path="checkout/">
   <div class="wrap">

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Icon from '../components/Icon.astro';
 import { asset, cats, href, tr, CONTACT, type Lang } from '../lib/shop';
 interface Props { lang: Lang; title?: string; description?: string; path?: string }
 const { lang, title, description, path = '' } = Astro.props;
@@ -19,21 +20,36 @@ const wa = `https://wa.me/${CONTACT.whatsapp}`;
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#bf3f08" />
     <link rel="icon" href={asset('favicon.png')} />
+    <script is:inline>
+      // Logo screen: first page of a visit only, gone as soon as the page is ready.
+      try {
+        if (!sessionStorage.getItem('amer-seen')) {
+          sessionStorage.setItem('amer-seen', '1');
+          const root = document.documentElement, from = Date.now();
+          root.classList.add('opening');
+          const done = () => setTimeout(() => { root.classList.add('opened'); setTimeout(() => root.classList.remove('opening', 'opened'), 350); }, Math.max(0, 900 - (Date.now() - from)));
+          addEventListener('load', done, { once: true });
+          setTimeout(done, 2500);
+        }
+      } catch {}
+    </script>
   </head>
   <body data-lang={lang} data-base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+    <div class="splash" aria-hidden="true"><img src={asset('logo.png')} width="150" height="183" alt="" /><i></i></div>
     <a class="sr" href="#main">{t('انتقل للمحتوى', 'Skip to content')}</a>
     <p class="notice">{t('توصيل لكل الأردن. الدفع عند الاستلام أو CliQ.', 'Delivery across Jordan. Pay on delivery or by CliQ.')}</p>
     <header class="head">
       <div class="head__top wrap">
         <div class="head__side">
-          <button class="head__menu" type="button" data-open="menu">{t('القائمة', 'Menu')}</button>
+          <button class="head__menu tap" type="button" data-open="menu" aria-label={t('القائمة', 'Menu')}><Icon name="menu" /></button>
           <a class="wide" href={href(other, path)} lang={other} hreflang={other}>{t('English', 'العربية')}</a>
         </div>
         <a class="head__logo" href={href(lang)}><img src={asset('logo.png')} width="70" height="85" alt={brand} /></a>
         <div class="head__side">
-          <button class="wide" type="button" data-open="find">{t('بحث', 'Search')}</button>
-          <a class="wide" href={href(lang, 'saved/')}>{t('المفضلة', 'Saved')}</a>
-          <button type="button" data-open="cart">{t('السلة', 'Cart')} (<span data-count>0</span>)</button>
+          <button class="tap" type="button" data-open="find" aria-label={t('بحث', 'Search')}><Icon name="search" /></button>
+          <a class="tap wide" href={href(lang, 'saved/')} aria-label={t('المفضلة', 'Saved')}><Icon name="heart" /></a>
+          <a class="tap" href={href(lang, 'account/')} aria-label={t('حسابي', 'My account')}><Icon name="user" /></a>
+          <button class="tap" type="button" data-open="cart" aria-label={t('السلة', 'Cart')}><Icon name="bag" /><span class="badge" data-count hidden>0</span></button>
         </div>
       </div>
       <nav class="nav" aria-label={t('الأقسام', 'Categories')}>
@@ -62,6 +78,7 @@ const wa = `https://wa.me/${CONTACT.whatsapp}`;
             <ul>
               <li><a href={href(lang, 'help/')}>{t('التوصيل والدفع', 'Delivery and payment')}</a></li>
               <li><a href={href(lang, 'help/')}>{t('أسئلة عن المنتجات', 'Product questions')}</a></li>
+              <li><a href={href(lang, 'orders/')}>{t('طلباتي', 'My orders')}</a></li>
               <li><a href={href(lang, 'about/')}>{t('من نحن', 'About us')}</a></li>
             </ul>
           </div>
@@ -80,27 +97,32 @@ const wa = `https://wa.me/${CONTACT.whatsapp}`;
     </footer>
 
     <dialog class="sheet start" data-dialog="menu" aria-label={t('القائمة', 'Menu')}>
-      <div class="sheet__head"><h2>{t('القائمة', 'Menu')}</h2><button type="button" data-close>{t('إغلاق', 'Close')}</button></div>
+      <div class="sheet__head"><img src={asset('logo.png')} width="46" height="56" alt="" /><button class="tap" type="button" data-close aria-label={t('إغلاق', 'Close')}><Icon name="close" /></button></div>
       <div class="sheet__body menu">
-        <button type="button" data-open="find" style="padding:14px 0;font-size:17px">{t('بحث', 'Search')}</button>
+        <a href={href(lang)}>{t('الرئيسية', 'Home')}</a>
+        <a href={`${href(lang)}#best`} data-close>{t('الأكثر طلباً', 'Best sellers')}</a>
         <a href={href(lang, 'shop/')}>{t('كل المنتجات', 'All products')}</a>
         {cats.map((c) => <a href={href(lang, `shop/${c.id}/`)}>{c[lang]}</a>)}
-        <a href={href(lang, 'saved/')}>{t('المفضلة', 'Saved')}</a>
-        <a href={href(lang, 'help/')}>{t('مساعدة', 'Help')}</a>
-        <a href={href(other, path)} lang={other}>{t('English', 'العربية')}</a>
+        <hr />
+        <a href={href(lang, 'orders/')}><Icon name="box" />{t('طلباتي', 'My orders')}</a>
+        <a href={href(lang, 'saved/')}><Icon name="heart" />{t('المفضلة', 'Saved')}</a>
+        <a href={href(lang, 'account/')}><Icon name="user" />{t('حسابي', 'My account')}</a>
+        <a href={href(lang, 'help/')}><Icon name="help" />{t('مساعدة', 'Help')}</a>
+        <hr />
+        <a href={href(other, path)} lang={other}><Icon name="globe" />{t('English', 'العربية')}</a>
       </div>
     </dialog>
     <dialog class="find" data-dialog="find" aria-label={t('بحث', 'Search')}>
       <div class="wrap find__in">
         <div class="find__row">
           <input type="search" data-find placeholder={t('شو بدك؟ مثلاً: دبس', 'What are you looking for?')} aria-label={t('ابحث بالمنتجات', 'Search products')} autocomplete="off" />
-          <button type="button" data-close>{t('إغلاق', 'Close')}</button>
+          <button class="tap" type="button" data-close aria-label={t('إغلاق', 'Close')}><Icon name="close" /></button>
         </div>
         <div class="find__out" data-found aria-live="polite"></div>
       </div>
     </dialog>
     <dialog class="sheet end" data-dialog="cart" aria-label={t('السلة', 'Cart')}>
-      <div class="sheet__head"><h2>{t('السلة', 'Cart')}</h2><button type="button" data-close>{t('إغلاق', 'Close')}</button></div>
+      <div class="sheet__head"><h2>{t('السلة', 'Cart')}</h2><button class="tap" type="button" data-close aria-label={t('إغلاق', 'Close')}><Icon name="close" /></button></div>
       <div class="sheet__body" data-lines></div>
       <div class="sheet__foot" data-full hidden>
         <p class="sum"><span>{t('المجموع', 'Subtotal')}</span><span data-total></span></p>

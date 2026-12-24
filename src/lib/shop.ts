@@ -28,3 +28,5 @@ export const photo = (name: string, size: 480 | 1200) => asset(`photos/${name}-$
 export const money = (n: number, lang: Lang) => (lang === 'en' ? `JOD ${n.toFixed(2)}` : `${n.toFixed(2)} د.أ`);
 export const range = (p: Product, lang: Lang) =>
   p.max && p.max !== p.price ? (lang === 'en' ? `JOD ${p.price.toFixed(2)} to ${p.max.toFixed(2)}` : `${p.price.toFixed(2)} إلى ${p.max.toFixed(2)} د.أ`) : money(p.price, lang);
+
+export const cities = [['عمّان', 'Amman'], ['الزرقاء', 'Zarqa'], ['إربد', 'Irbid'], ['البلقاء', 'Balqa'], ['مادبا', 'Madaba'], ['المفرق', 'Mafraq'], ['جرش', 'Jerash'], ['عجلون', 'Ajloun'], ['الكرك', 'Karak'], ['الطفيلة', 'Tafilah'], ['معان', "Ma'an"], ['العقبة', 'Aqaba']];

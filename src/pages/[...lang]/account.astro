@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { asset, cities, href, langs, tr } from '../../lib/shop';
+export const getStaticPaths = () => langs();
+const { lang } = Astro.props;
+const t = tr(lang);
+---
+<Base lang={lang} title={t('حسابي', 'My account')} path="account/">
+  <div class="account">
+    <img src={asset('logo.png')} width="82" height="100" alt="" />
+    <h1>{t('حسابي', 'My account')}</h1>
+    <p>{t('احفظ عنوانك مرة وحدة، وبتلاقيه معبّى كل ما تطلب.', 'Save your address once and it is filled in every time you order.')}</p>
+    <form class="form" data-account>
+      <label>{t('الاسم', 'Name')}<input name="name" autocomplete="name" required /></label>
+      <label>{t('رقم الموبايل', 'Mobile number')}<input name="phone" type="tel" autocomplete="tel" dir="ltr" style={lang === 'ar' ? 'text-align:right' : ''} required /></label>
+      <label>{t('المحافظة', 'Governorate')}<select name="city">{cities.map((c) => <option>{t(c[0], c[1])}</option>)}</select></label>
+      <label>{t('المنطقة والشارع', 'Area and street')}<input name="address" autocomplete="street-address" /></label>
+      <button class="btn full" type="submit">{t('احفظ بياناتي', 'Save my details')}</button>
+      <p class="muted" data-kept role="status">{t('بتنحفظ على هالجهاز بس.', 'Kept on this device only.')}</p>
+    </form>
+    <div class="account__end"><a class="link" href={href(lang, 'orders/')}>{t('طلباتي', 'My orders')}</a><button class="link" type="button" data-forget>{t('امسح بياناتي', 'Remove my details')}</button></div>
+  </div>
+</Base>

@@ -1,0 +1,112 @@
+---
+import '../styles/global.css';
+import { asset, cats, href, tr, CONTACT, type Lang } from '../lib/shop';
+interface Props { lang: Lang; title?: string; description?: string; path?: string }
+const { lang, title, description, path = '' } = Astro.props;
+const t = tr(lang);
+const brand = t('منتجات المهندس عامر', 'Eng. Amer Products');
+const here = (p: string) => (path === p ? 'page' : undefined);
+const other: Lang = lang === 'en' ? 'ar' : 'en';
+const wa = `https://wa.me/${CONTACT.whatsapp}`;
+---
+<!doctype html>
+<html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${brand}` : brand}</title>
+    <meta name="description" content={description ?? t('دهنات، دبس، زيوت، طحين وبهارات من المهندس عامر. توصيل لكل الأردن.', 'Spreads, molasses, oils, flour and spices from Eng. Amer. Delivery across Jordan.')} />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#bf3f08" />
+    <link rel="icon" href={asset('favicon.png')} />
+  </head>
+  <body data-lang={lang} data-base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+    <a class="sr" href="#main">{t('انتقل للمحتوى', 'Skip to content')}</a>
+    <p class="notice">{t('توصيل لكل الأردن. الدفع عند الاستلام أو CliQ.', 'Delivery across Jordan. Pay on delivery or by CliQ.')}</p>
+    <header class="head">
+      <div class="head__top wrap">
+        <div class="head__side">
+          <button class="head__menu" type="button" data-open="menu">{t('القائمة', 'Menu')}</button>
+          <a class="wide" href={href(other, path)} lang={other} hreflang={other}>{t('English', 'العربية')}</a>
+        </div>
+        <a class="head__logo" href={href(lang)}><img src={asset('logo.png')} width="70" height="85" alt={brand} /></a>
+        <div class="head__side">
+          <button class="wide" type="button" data-open="find">{t('بحث', 'Search')}</button>
+          <a class="wide" href={href(lang, 'saved/')}>{t('المفضلة', 'Saved')}</a>
+          <button type="button" data-open="cart">{t('السلة', 'Cart')} (<span data-count>0</span>)</button>
+        </div>
+      </div>
+      <nav class="nav" aria-label={t('الأقسام', 'Categories')}>
+        <ul class="wrap">
+          <li><a href={href(lang, 'shop/')} aria-current={here('shop/')}>{t('كل المنتجات', 'All products')}</a></li>
+          {cats.map((c) => <li><a href={href(lang, `shop/${c.id}/`)} aria-current={here(`shop/${c.id}/`)}>{c[lang]}</a></li>)}
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot__in">
+          <div>
+            <img src={asset('logo.png')} width="82" height="100" alt="" loading="lazy" />
+            <p>{t('مؤسسة المهندس عامر أبو ناموس. عمّان، المقابلين.', 'Eng. Amer Abu Namous Est. Al Muqabalain, Amman.')}</p>
+          </div>
+          <div>
+            <h2>{t('المتجر', 'Shop')}</h2>
+            <ul>{cats.slice(0, 5).map((c) => <li><a href={href(lang, `shop/${c.id}/`)}>{c[lang]}</a></li>)}</ul>
+          </div>
+          <div>
+            <h2>{t('مساعدة', 'Help')}</h2>
+            <ul>
+              <li><a href={href(lang, 'help/')}>{t('التوصيل والدفع', 'Delivery and payment')}</a></li>
+              <li><a href={href(lang, 'help/')}>{t('أسئلة عن المنتجات', 'Product questions')}</a></li>
+              <li><a href={href(lang, 'about/')}>{t('من نحن', 'About us')}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>{t('تواصل', 'Contact')}</h2>
+            <ul>
+              <li><a class="ltr" href={`tel:+${CONTACT.whatsapp}`}>{CONTACT.phone}</a></li>
+              <li><a href={wa}>{t('واتساب', 'WhatsApp')}</a></li>
+              <li><a href={CONTACT.instagram}>{t('إنستغرام', 'Instagram')}</a></li>
+              <li><a href={CONTACT.facebook}>{t('فيسبوك', 'Facebook')}</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot__end"><span>© 2026 {brand}</span><span>{t('الدفع عند الاستلام أو CliQ', 'Cash on delivery or CliQ')}</span></div>
+      </div>
+    </footer>
+
+    <dialog class="sheet start" data-dialog="menu" aria-label={t('القائمة', 'Menu')}>
+      <div class="sheet__head"><h2>{t('القائمة', 'Menu')}</h2><button type="button" data-close>{t('إغلاق', 'Close')}</button></div>
+      <div class="sheet__body menu">
+        <button type="button" data-open="find" style="padding:14px 0;font-size:17px">{t('بحث', 'Search')}</button>
+        <a href={href(lang, 'shop/')}>{t('كل المنتجات', 'All products')}</a>
+        {cats.map((c) => <a href={href(lang, `shop/${c.id}/`)}>{c[lang]}</a>)}
+        <a href={href(lang, 'saved/')}>{t('المفضلة', 'Saved')}</a>
+        <a href={href(lang, 'help/')}>{t('مساعدة', 'Help')}</a>
+        <a href={href(other, path)} lang={other}>{t('English', 'العربية')}</a>
+      </div>
+    </dialog>
+    <dialog class="find" data-dialog="find" aria-label={t('بحث', 'Search')}>
+      <div class="wrap find__in">
+        <div class="find__row">
+          <input type="search" data-find placeholder={t('شو بدك؟ مثلاً: دبس', 'What are you looking for?')} aria-label={t('ابحث بالمنتجات', 'Search products')} autocomplete="off" />
+          <button type="button" data-close>{t('إغلاق', 'Close')}</button>
+        </div>
+        <div class="find__out" data-found aria-live="polite"></div>
+      </div>
+    </dialog>
+    <dialog class="sheet end" data-dialog="cart" aria-label={t('السلة', 'Cart')}>
+      <div class="sheet__head"><h2>{t('السلة', 'Cart')}</h2><button type="button" data-close>{t('إغلاق', 'Close')}</button></div>
+      <div class="sheet__body" data-lines></div>
+      <div class="sheet__foot" data-full hidden>
+        <p class="sum"><span>{t('المجموع', 'Subtotal')}</span><span data-total></span></p>
+        <a class="btn full" href={href(lang, 'checkout/')}>{t('أكمل الطلب', 'Checkout')}</a>
+      </div>
+    </dialog>
+    <script src="../scripts/app.ts"></script>
+  </body>
+</html>

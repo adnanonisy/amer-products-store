@@ -1,0 +1,32 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
+import { cats, href, langs, products, tr } from '../../../lib/shop';
+export const getStaticPaths = () => langs().flatMap((l) => [undefined, ...cats.map((c) => c.id)].map((cat) => ({ params: { ...l.params, cat }, props: { ...l.props, cat } })));
+const { lang, cat } = Astro.props;
+const t = tr(lang);
+const c = cats.find((x) => x.id === cat);
+const list = cat ? products.filter((p) => p.cat === cat) : products;
+const title = c ? c[lang] : t('كل المنتجات', 'All products');
+---
+<Base lang={lang} title={title} path={cat ? `shop/${cat}/` : 'shop/'}>
+  <div class="wrap">
+    <header class="top"><h1>{title}</h1></header>
+    <div class="bar">
+      <ul>
+        <li><a href={href(lang, 'shop/')} aria-current={cat ? undefined : 'page'}>{t('الكل', 'All')}</a></li>
+        {cats.map((x) => <li><a href={href(lang, `shop/${x.id}/`)} aria-current={x.id === cat ? 'page' : undefined}>{x[lang]}</a></li>)}
+      </ul>
+      <label>{t('رتّب حسب', 'Sort by')}{' '}
+        <select data-sort>
+          <option value="">{t('ترتيبنا', 'Our order')}</option>
+          <option value="low">{t('السعر: الأقل أول', 'Price: low to high')}</option>
+          <option value="high">{t('السعر: الأعلى أول', 'Price: high to low')}</option>
+          <option value="name">{t('الاسم', 'Name')}</option>
+        </select>
+      </label>
+    </div>
+    <h2 class="sr">{t('المنتجات', 'Products')}</h2>
+    <ul class="grid" data-list style="padding-bottom:clamp(50px,7vw,90px)">{list.map((p) => <Card p={p} lang={lang} />)}</ul>
+  </div>
+</Base>

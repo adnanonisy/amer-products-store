@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import { langs, tr } from '../../lib/shop';
+export const getStaticPaths = () => langs();
+const { lang } = Astro.props;
+const t = tr(lang);
+const cities = [['عمّان', 'Amman'], ['الزرقاء', 'Zarqa'], ['إربد', 'Irbid'], ['البلقاء', 'Balqa'], ['مادبا', 'Madaba'], ['المفرق', 'Mafraq'], ['جرش', 'Jerash'], ['عجلون', 'Ajloun'], ['الكرك', 'Karak'], ['الطفيلة', 'Tafilah'], ['معان', "Ma'an"], ['العقبة', 'Aqaba']];
+---
+<Base lang={lang} title={t('إتمام الطلب', 'Checkout')} path="checkout/">
+  <div class="wrap">
+    <header class="top"><h1>{t('إتمام الطلب', 'Checkout')}</h1></header>
+    <div class="out">
+      <form class="form" data-checkout data-full novalidate hidden>
+        <label>{t('الاسم', 'Name')}<input name="name" autocomplete="name" aria-describedby="e-name" /><span class="err" id="e-name" role="alert"></span></label>
+        <label>{t('رقم الموبايل', 'Mobile number')}<input name="phone" type="tel" autocomplete="tel" dir="ltr" style={lang === 'ar' ? 'text-align:right' : ''} aria-describedby="e-phone" /><span class="err" id="e-phone" role="alert"></span></label>
+        <label>{t('المحافظة', 'Governorate')}<select name="city">{cities.map((c) => <option>{t(c[0], c[1])}</option>)}</select></label>
+        <label>{t('المنطقة والشارع', 'Area and street')}<input name="address" autocomplete="street-address" aria-describedby="e-address" /><span class="err" id="e-address" role="alert"></span></label>
+        <fieldset><legend>{t('طريقة الدفع', 'Payment')}</legend><div class="pay">
+          <label><input type="radio" name="pay" value={t('عند الاستلام', 'Cash on delivery')} checked />{t('عند الاستلام', 'Cash on delivery')}</label>
+          <label><input type="radio" name="pay" value="CliQ" />CliQ</label>
+        </div></fieldset>
+        <label>{t('ملاحظات (اختياري)', 'Notes (optional)')}<textarea name="notes" rows="3"></textarea></label>
+        <button class="btn full" type="submit">{t('أرسل الطلب على واتساب', 'Send the order on WhatsApp')}</button>
+        <p class="muted">{t('بيفتح واتساب ورسالة الطلب جاهزة، وإنت بتضغط إرسال. بنرد عليك بسعر التوصيل وموعده.', 'WhatsApp opens with your order written out, and you press send. We reply with the delivery cost and time.')}</p>
+      </form>
+      <aside aria-label={t('طلبك', 'Your order')}>
+        <div data-lines></div>
+        <p class="sum" data-full hidden style="margin-top:18px"><span>{t('المجموع بدون التوصيل', 'Subtotal before delivery')}</span><span data-total></span></p>
+      </aside>
+    </div>
+  </div>
+</Base>

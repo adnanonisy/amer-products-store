@@ -1,0 +1,49 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
+import { cats, href, langs, money, optionLabel, photo, pick, products, tr } from '../../../lib/shop';
+export const getStaticPaths = () => langs().flatMap((l) => products.map((p) => ({ params: { ...l.params, slug: p.slug }, props: { ...l.props, p } })));
+const { lang, p } = Astro.props;
+const t = tr(lang);
+const c = cats.find((x) => x.id === p.cat)!;
+const same = products.filter((x) => x.cat === p.cat && x.id !== p.id);
+const start = products.filter((x) => x.cat === p.cat).findIndex((x) => x.id === p.id);
+const more = [...same.slice(start), ...same.slice(0, start)].slice(0, 4);
+const info = [
+  [t('الحجم', 'Size'), pick(p.size, lang)], [t('المكوّنات', 'Ingredients'), pick(p.made, lang)], [t('الحساسية', 'Allergens'), pick(p.allergy, lang)],
+  [t('الاستخدام', 'How to use'), pick(p.use, lang)], [t('الحفظ', 'Good to know'), pick(p.keep, lang)],
+  [t('التوصيل', 'Delivery'), t('لكل الأردن. الدفع عند الاستلام أو CliQ.', 'Across Jordan. Pay on delivery or by CliQ.')],
+].filter(([, v]) => v);
+if (lang === 'ar') { const k = info.find(([a]) => a === 'الحفظ'); if (k && ['honey'].includes(p.cat)) k[0] = 'انتبه'; }
+---
+<Base lang={lang} title={p[lang]} description={pick(p.line, lang)} path={`product/${p.slug}/`}>
+  <div class="wrap">
+    <nav aria-label={t('المسار', 'Breadcrumb')}><ol class="crumbs"><li><a href={href(lang)}>{t('الرئيسية', 'Home')}</a></li><li><a href={href(lang, `shop/${c.id}/`)}>{c[lang]}</a></li><li aria-current="page">{p[lang]}</li></ol></nav>
+    <div class:list={['pdp', { one: p.photos.length < 2 }]}>
+      {p.photos.length > 1 && <div class="thumbs">{p.photos.map((x, n) => <button type="button" data-thumb={x.name} data-pack={x.pack ? '1' : '0'} aria-current={n === 0 ? 'true' : 'false'} aria-label={`${t('صورة', 'Photo')} ${n + 1}`}><img class={x.pack ? 'pack' : ''} src={photo(x.name, 480)} alt="" width="76" height="95" /></button>)}</div>}
+      <div class="stage"><img data-stage class={p.photos[0].pack ? 'pack' : ''} src={photo(p.photos[0].name, 1200)} alt={p[lang]} width="1200" height="1500" /></div>
+      <div class="buy">
+        <h1>{p[lang]}</h1>
+        <p class="buy__line">{pick(p.line, lang)}</p>
+        <p class="price"><span data-price>{money(p.price, lang)}</span>{!p.options.length && p.was > p.price && <s>{money(p.was, lang)}</s>}</p>
+        <form data-buy={p.slug}>
+          {p.options.length > 0 && (
+            <fieldset class="opts"><legend>{p.slug === 'amer-chocolate' ? t('الحجم', 'Size') : t('النوع', 'Type')}</legend>
+              <div class="opts__row">{p.options.map((o, n) => <label><input type="radio" name="opt" value={o.id} data-cost={o.price} checked={n === 0} disabled={!o.stock} /><span>{optionLabel(o.label, lang)}</span></label>)}</div>
+            </fieldset>
+          )}
+          <div class="buy__go">
+            <div class="qty" role="group" aria-label={t('الكمية', 'Quantity')}><button type="button" data-q="-1" aria-label={t('أقل', 'Less')}>−</button><span data-qty aria-live="polite">1</span><button type="button" data-q="1" aria-label={t('أكثر', 'More')}>+</button></div>
+            <button class="btn" type="submit" disabled={!p.stock}>{p.stock ? t('أضف للسلة', 'Add to cart') : t('خلصت الكمية', 'Sold out')}</button>
+          </div>
+        </form>
+        <button class="save link" type="button" data-save={p.slug}>{t('احفظه بالمفضلة', 'Save for later')}</button>
+        <dl class="info">{info.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+    </div>
+    <section class="block" aria-labelledby="h-more">
+      <div class="block__head"><h2 id="h-more">{t('من نفس القسم', 'From the same shelf')}</h2><a class="link" href={href(lang, `shop/${c.id}/`)}>{c[lang]}</a></div>
+      <ul class="grid">{more.map((x) => <Card p={x} lang={lang} />)}</ul>
+    </section>
+  </div>
+</Base>

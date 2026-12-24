@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { best, cats, href, langs, photo, products, tr, CONTACT } from '../../lib/shop';
+export const getStaticPaths = () => langs();
+const { lang } = Astro.props;
+const t = tr(lang);
+const made = ['amer-chocolate', 'pomegranate-molasses', 'black-seed-paste', 'tahini', 'peanut-butter'].map((s) => products.find((p) => p.slug === s)!);
+const join = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(t('مرحبا، بدي توصلني العروض والمنتجات الجديدة.', 'Hello, please send me offers and new products.'))}`;
+---
+<Base lang={lang}>
+  <section class="hero wrap">
+    <div>
+      <h1>{t('أكل بتعرف شو فيه', 'Food you can read')}</h1>
+      <p>{t(`${products.length} منتج من المهندس عامر: دهنات، دبس، زيوت، طحين وبهارات. المكوّنات على الملصق، وبالعربي الواضح.`, `${products.length} products from Eng. Amer: spreads, molasses, oils, flour and spices, with the ingredients on the label in plain words.`)}</p>
+      <div class="hero__go">
+        <a class="btn" href={href(lang, 'shop/')}>{t('تسوّق المنتجات', 'Shop all products')}</a>
+        <a class="btn plain" href="#best">{t('الأكثر طلباً', 'Best sellers')}</a>
+      </div>
+    </div>
+    <div class="hero__pics">
+      <a href={href(lang, 'product/amer-chocolate/')}><img src={photo('1108-3', 1200)} alt={t('عبوتين عامر شوكليت، 400 و200 غرام', 'Two jars of Amer Chocolate, 400 g and 200 g')} width="1200" height="1500" fetchpriority="high" /></a>
+      <a href={href(lang, 'product/amer-meal/')}><img src={photo('1141-3', 1200)} alt={t('صحن عامر ميل جاهز', "A bowl of Amer's Meal")} width="1200" height="1600" /></a>
+      <a href={href(lang, 'product/bitter-almond-oil/')}><img src={photo('1139-1', 1200)} alt={t('زيت اللوز المر مع قطّارة', 'Bitter almond oil with its dropper')} width="1200" height="1600" style="object-position:50% 62%" /></a>
+    </div>
+  </section>
+
+  <section class="block wrap" aria-labelledby="h-cats" style="padding-top:clamp(20px,3vw,40px)">
+    <div class="block__head"><h2 id="h-cats">{t('الأقسام', 'Categories')}</h2><a class="link" href={href(lang, 'shop/')}>{t('كل المنتجات', 'All products')}</a></div>
+    <ul class="cats">
+      {cats.map((c) => <li><a href={href(lang, `shop/${c.id}/`)}><figure><img src={photo(c.photo, 1200)} alt="" loading="lazy" width="900" height="1100" /></figure><h3>{c[lang]}</h3></a></li>)}
+    </ul>
+  </section>
+
+  <section class="label" aria-labelledby="h-label">
+    <div class="label__in">
+      <div class="label__text">
+        <h2 id="h-label">{t('اقلب العبوة واقرأ', 'Turn the jar around')}</h2>
+        <dl>{made.map((p) => <div><dt><a href={href(lang, `product/${p.slug}/`)}>{p[lang]}</a></dt><dd>{p.made[lang === 'en' ? 1 : 0]}</dd></div>)}</dl>
+      </div>
+      <figure><img src={photo('1108-2', 1200)} alt={t('ظهر علبة عامر شوكليت وعليه المكوّنات والقيم الغذائية', 'Back of the Amer Chocolate jar showing ingredients and nutrition facts')} loading="lazy" width="1200" height="1800" /></figure>
+    </div>
+  </section>
+
+  <section class="block wrap" id="best" aria-labelledby="h-best">
+    <div class="block__head"><h2 id="h-best">{t('الأكثر طلباً', 'Best sellers')}</h2><a class="link" href={href(lang, 'shop/')}>{t('كل المنتجات', 'All products')}</a></div>
+    <ul class="grid">{best.map((p) => <Card p={p} lang={lang} />)}</ul>
+  </section>
+
+  <section class="wrap" style="padding-bottom:clamp(44px,6vw,84px)">
+    <div class="join">
+      <div><h2 class="h2">{t('العروض على واتساب', 'Offers on WhatsApp')}</h2><p>{t('ابعتلنا رسالة وبنخبرك لما ينزل منتج جديد أو عرض.', 'Send us a message and we will tell you when there is a new product or an offer.')}</p></div>
+      <a class="btn" href={join}>{t('راسلنا على واتساب', 'Message us on WhatsApp')}</a>
+    </div>
+  </section>
+</Base>

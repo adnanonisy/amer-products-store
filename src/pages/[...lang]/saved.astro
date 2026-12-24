@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { href, langs, products, tr } from '../../lib/shop';
+export const getStaticPaths = () => langs();
+const { lang } = Astro.props;
+const t = tr(lang);
+---
+<Base lang={lang} title={t('المفضلة', 'Saved')} path="saved/">
+  <div class="wrap" style="padding-bottom:clamp(50px,7vw,90px)">
+    <header class="top" style="padding-bottom:28px"><h1>{t('المفضلة', 'Saved')}</h1></header>
+    <div data-none><p>{t('ما حفظت إشي لسا. اضغط القلب على أي منتج وبتلاقيه هون.', 'Nothing saved yet. Press the heart on any product and it will be here.')}</p><p style="margin-top:18px"><a class="btn" href={href(lang, 'shop/')}>{t('شوف المنتجات', 'See the products')}</a></p></div>
+    <h2 class="sr">{t('المنتجات المحفوظة', 'Saved products')}</h2>
+    <ul class="grid" data-saved>{products.map((p) => <Card p={p} lang={lang} />)}</ul>
+  </div>
+</Base>

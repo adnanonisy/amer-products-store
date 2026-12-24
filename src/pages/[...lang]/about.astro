@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { href, langs, photo, tr } from '../../lib/shop';
+export const getStaticPaths = () => langs();
+const { lang } = Astro.props;
+const t = tr(lang);
+---
+<Base lang={lang} title={t('من نحن', 'About us')} path="about/">
+  <div class="wrap text">
+    <div>
+      <h1>{t('من نحن', 'About us')}</h1>
+      <p>{t('بدأ المهندس عامر أبو ناموس من فكرة صغيرة بعمّان: منتجات أكل يومية، مكوّناتها قليلة ومكتوبة بوضوح.', 'Eng. Amer Abu Namous started in Amman with a small idea: everyday food with short, clearly written ingredients.')}</p>
+      <p>{t('اليوم عنا دهنات ودبس وزيوت وطحين وبهارات وعسل، وبنوصّل لكل الأردن.', 'Today we sell spreads, molasses, oils, flour, spices and honey, and deliver across Jordan.')}</p>
+      <p>{t('إذا بدك تعرف إشي عن أي منتج قبل ما تشتريه، ابعتلنا.', 'If you want to know anything about a product before you buy it, message us.')}</p>
+      <p style="margin-top:26px"><a class="btn" href={href(lang, 'help/')}>{t('أسئلة وتواصل', 'Questions and contact')}</a></p>
+    </div>
+    <img src={photo('1310-1', 1200)} alt={t('معجون حبة البركة وملعقة', 'Black seed paste and a spoon')} width="1200" height="1500" />
+  </div>
+</Base>

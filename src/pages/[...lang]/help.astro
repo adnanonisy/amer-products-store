@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { langs, tr, CONTACT } from '../../lib/shop';
+export const getStaticPaths = () => langs();
+const { lang } = Astro.props;
+const t = tr(lang);
+const qa = [
+  [t('وين بتوصّلوا؟', 'Where do you deliver?'), t('لكل محافظات الأردن. بنأكد معك السعر والموعد على واتساب بعد ما تبعت الطلب.', 'Every governorate in Jordan. We confirm the cost and time on WhatsApp after you send the order.')],
+  [t('كيف بدفع؟', 'How do I pay?'), t('كاش عند الاستلام، أو تحويل CliQ.', 'Cash on delivery, or a CliQ transfer.')],
+  [t('ليش في زيت فوق زبدة الفول السوداني؟', 'Why is there oil on top of the peanut butter?'), t('هاد زيت الفول نفسه. حرّكها وبترجع ناعمة.', 'That is the oil from the peanuts. Stir it and it goes smooth again.')],
+  [t('ليش الشوكولاتة بتقسى بالشتا؟', 'Why does the chocolate harden in winter?'), t('لأن فيها زيت جوز هند وهو بيجمد بالبرد. حط العلبة دقيقتين بمي دافية.', 'It is made with coconut oil, which sets in the cold. Stand the jar in warm water for two minutes.')],
+  [t('السمبوسك بوصل مجمّد؟', 'Does the sambousek arrive frozen?'), t('آه، بوصل مجمّد. حطه بالفريزر أول ما يوصل.', 'Yes. Put it in the freezer as soon as it arrives.')],
+];
+---
+<Base lang={lang} title={t('مساعدة', 'Help')} path="help/">
+  <div class="wrap">
+    <header class="top" style="padding-bottom:26px"><h1>{t('مساعدة', 'Help')}</h1></header>
+    <div class="ask">
+      {qa.map(([q, a]) => <div><h2>{q}</h2><p>{a}</p></div>)}
+      <div><h2>{t('سؤالك مش هون؟', 'Something else?')}</h2><p>{t('واتساب أو تلفون: ', 'WhatsApp or phone: ')}<a class="link ltr" href={`https://wa.me/${CONTACT.whatsapp}`}>{CONTACT.phone}</a><br />{t('إيميل: ', 'Email: ')}<a class="link" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p></div>
+    </div>
+  </div>
+</Base>

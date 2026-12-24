@@ -60,15 +60,6 @@ h1, h2, h3 { font-weight: 600; line-height: 1.35; text-wrap: balance; }
 .head__side:last-child { gap: 2px; margin-inline-end: -10px; }
 .badge { position: absolute; top: 3px; inset-inline-end: 4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: var(--orange); color: #fff; font-size: 11px; font-weight: 600; line-height: 19px; text-align: center; }
 
-/* Logo screen on the first page of a visit */
-.splash { display: none; }
-.opening .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 34px; background: #fff; transition: opacity 0.3s; }
-.opened .splash { opacity: 0; }
-.splash i { width: 200px; height: 2px; background: var(--line); overflow: hidden; }
-.splash i::after { content: ''; display: block; height: 100%; background: var(--orange); transform-origin: right; animation: fill 0.9s ease-out both; }
-[dir='ltr'] .splash i::after { transform-origin: left; }
-@keyframes fill { from { transform: scaleX(0); } }
-
 @media (max-width: 1000px) {
   .head__top { height: 76px; }
   .head__logo img { width: 50px; height: 61px; }

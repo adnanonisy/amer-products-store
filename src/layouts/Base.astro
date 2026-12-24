@@ -20,22 +20,8 @@ const wa = `https://wa.me/${CONTACT.whatsapp}`;
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#bf3f08" />
     <link rel="icon" href={asset('favicon.png')} />
-    <script is:inline>
-      // Logo screen: first page of a visit only, gone as soon as the page is ready.
-      try {
-        if (!sessionStorage.getItem('amer-seen')) {
-          sessionStorage.setItem('amer-seen', '1');
-          const root = document.documentElement, from = Date.now();
-          root.classList.add('opening');
-          const done = () => setTimeout(() => { root.classList.add('opened'); setTimeout(() => root.classList.remove('opening', 'opened'), 350); }, Math.max(0, 900 - (Date.now() - from)));
-          addEventListener('load', done, { once: true });
-          setTimeout(done, 2500);
-        }
-      } catch {}
-    </script>
   </head>
   <body data-lang={lang} data-base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-    <div class="splash" aria-hidden="true"><img src={asset('logo.png')} width="150" height="183" alt="" /><i></i></div>
     <a class="sr" href="#main">{t('انتقل للمحتوى', 'Skip to content')}</a>
     <p class="notice">{t('توصيل لكل الأردن. الدفع عند الاستلام أو CliQ.', 'Delivery across Jordan. Pay on delivery or by CliQ.')}</p>
     <header class="head">
